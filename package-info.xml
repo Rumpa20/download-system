@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!DOCTYPE package-info SYSTEM "http://www.simplemachines.org/xml/package-info">
+<package-info xmlns="http://www.simplemachines.org/xml/package-info" xmlns:smf="http://www.simplemachines.org/">
+	<id>Rumpa:DownloadSystem</id>
+	<name>Download System</name>
+	<version>1.0.0</version>
+	<type>modification</type>
+
+	<install for="2.1 - 2.1.99">
+		<readme type="file" parsebbc="true">docs/README-INSTALL.txt</readme>
+		<require-dir name="DownloadSystem" destination="$sourcedir">Sources/DownloadSystem</require-dir>
+		<require-file name="DownloadSystem.php" destination="$sourcedir">Sources/DownloadSystem.php</require-file>
+		<require-file name="DownloadSystem.template.php" destination="$themedir">Themes/default/DownloadSystem.template.php</require-file>
+		<require-file name="DownloadSystemAdmin.template.php" destination="$themedir">Themes/default/DownloadSystemAdmin.template.php</require-file>
+		<require-dir name="download-system-languages" destination="$languagedir">Themes/default/languages</require-dir>
+		<require-file name="download-system.css" destination="$themedir/css">Themes/default/css/download-system.css</require-file>
+		<require-file name="download-system.js" destination="$themedir/scripts">Themes/default/scripts/download-system.js</require-file>
+		<code>install.php</code>
+		<hook hook="integrate_actions" function="ds_hook_actions" file="$sourcedir/DownloadSystem/DsHooks.php" />
+		<hook hook="integrate_menu_buttons" function="ds_hook_menu_buttons" file="$sourcedir/DownloadSystem/DsHooks.php" />
+		<hook hook="integrate_admin_areas" function="ds_hook_admin_areas" file="$sourcedir/DownloadSystem/DsHooks.php" />
+		<hook hook="integrate_load_permissions" function="ds_hook_permissions" file="$sourcedir/DownloadSystem/DsHooks.php" />
+		<hook hook="integrate_credits" function="ds_hook_credits" file="$sourcedir/DownloadSystem/DsHooks.php" />
+		<redirect url="?action=admin;area=dsadmin" />
+	</install>
+
+	<uninstall for="2.1 - 2.1.99">
+		<readme type="file" parsebbc="true">docs/README-UNINSTALL.txt</readme>
+		<hook hook="integrate_actions" function="ds_hook_actions" file="$sourcedir/DownloadSystem/DsHooks.php" reverse="true" />
+		<hook hook="integrate_menu_buttons" function="ds_hook_menu_buttons" file="$sourcedir/DownloadSystem/DsHooks.php" reverse="true" />
+		<hook hook="integrate_admin_areas" function="ds_hook_admin_areas" file="$sourcedir/DownloadSystem/DsHooks.php" reverse="true" />
+		<hook hook="integrate_load_permissions" function="ds_hook_permissions" file="$sourcedir/DownloadSystem/DsHooks.php" reverse="true" />
+		<hook hook="integrate_credits" function="ds_hook_credits" file="$sourcedir/DownloadSystem/DsHooks.php" reverse="true" />
+		<code>uninstall.php</code>
+		<remove-dir name="$sourcedir/DownloadSystem" />
+		<remove-file name="$sourcedir/DownloadSystem.php" />
+		<remove-file name="$themedir/DownloadSystem.template.php" />
+		<remove-file name="$themedir/DownloadSystemAdmin.template.php" />
+		<remove-dir name="$languagedir/download-system-languages" />
+		<remove-file name="$themedir/css/download-system.css" />
+		<remove-file name="$themedir/scripts/download-system.js" />
+	</uninstall>
+</package-info>
