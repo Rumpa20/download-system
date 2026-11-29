@@ -19,7 +19,8 @@ Developer: Rumpa · https://abruar.online/abruar · Platform: SMF 2.1.8
 4. Click **Install** and review the list of files to be copied. It shows:
    - `Sources/DownloadSystem.php` + `Sources/DownloadSystem/` (controllers)
    - Two templates into the default theme
-   - Language files into `Themes/default/languages/download-system-languages/`
+   - Language files directly into `Themes/default/languages/` (where
+     SMF's `loadLanguage()` looks)
    - CSS into `Themes/default/css/`, JS into `Themes/default/scripts/`
    - Five integration hooks (no core file edits)
 5. Confirm. The install script then:

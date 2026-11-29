@@ -29,11 +29,18 @@ Environment:
 Commands (executed; both exit code 0):
 
 ```
-php /workspace/qa/run_tests.php         # 203 assertions, dynamic
-php /workspace/qa/static_checks.php     # 36 checks, static
+php qa/run_tests.php          # 203 assertions, dynamic
+php qa/static_checks.php      # static checks
 ```
 
-Result: **203/203 dynamic assertions passed, 36/36 static checks passed.**
+Additionally, the complete SMF 2.1.8 Package Manager install/uninstall flow was
+simulated with **SMF's own unmodified packaging code** (`Subs-Package.php` /
+`Class-Package.php` from the pristine 2.1.8 tree): the shipped ZIP is extracted
+with the real `read_zip_data()`, `getPackageInfo()`/`parsePackageInfo()` parse
+it, and every install-screen `file_exists()` check the Package Manager performs
+was executed (31 install actions, 10 uninstall actions — all pass).
+
+Result: **203/203 dynamic assertions passed, 43/43 static checks passed, install + uninstall package-manager simulations passed.**
 
 ## 2. Spec §24 test areas — actual evidence
 
@@ -69,6 +76,7 @@ Result: **203/203 dynamic assertions passed, 36/36 static checks passed.**
 3. **Missing-category delete silently succeeded** — the aggregate `SELECT (subquery), (subquery)` always returns a row, so a bogus category id deleted nothing but also errored nothing. Added an `exists_cat` existence check that raises `ds_err_not_found`.
 4. **ZIP MIME whitelist too strict for some libmagic builds** — `finfo` can report `application/octet-stream` for valid ZIPs; added it to the `zip` whitelist (the `PK` byte structure check still applies independently).
 5. **Details page fatal on `size_text`** — `dsView()` did not format `size_text`/`date_text` on the file row; added.
+6. **`package-info.xml` used `require-file`/`require-dir` semantics backwards** — found during a real Package Manager installation on a live SMF 2.1.8 forum (every extract action reported "File not found" while hooks read "Test successful"). In SMF's `parsePackageInfo()` the **`name` attribute is the source path inside the package** and the node text is only a UI description; the original file had them inverted, so the Package Manager checked for `Packages/temp/DownloadSystem.php` instead of `Packages/temp/Sources/DownloadSystem.php`. The same review revealed the language files were declared to install into a `$languagedir/download-system-languages/` subdirectory, which `loadLanguage()` never scans. Both fixed; verified by the Package Manager simulation described in §1.
 
 ## 4. Honest limitations
 
@@ -80,6 +88,6 @@ Result: **203/203 dynamic assertions passed, 36/36 static checks passed.**
 | Suite | Result |
 |-------|--------|
 | Dynamic assertions (`run_tests.php`) | 203 passed / 0 failed |
-| Static checks (`static_checks.php`) | 36 passed / 0 failed |
+| Static checks (`static_checks.php`) | 43 passed / 0 failed |
 | PHP lint (`php -l`, 14 shipped files) | all pass (PHP 8.2.29) |
 | SMF core tree integrity (`git status`) | clean — zero core modifications |

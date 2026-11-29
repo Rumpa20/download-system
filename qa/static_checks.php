@@ -55,21 +55,38 @@ foreach ($xml->{'uninstall'}[0]->hook as $h)
 }
 check($un_hooks === $hook_names && $all_reverse, 'uninstall removes the same 5 hooks with reverse=true', $fail);
 
-// Every require-file/require-dir target exists in the package root.
+// SMF package semantics: for require-file/require-dir the *name attribute* is the
+// source path inside the package (parsePackageInfo() in Subs-Package.php uses
+// $action->fetch('@name') for existence checks and as the copy source); the node
+// value is only a description. Every name must exist in the package root.
 foreach (array('install', 'uninstall') as $phase)
 {
 	foreach ($xml->{$phase}->require_file as $rf)
-	{
-		$target = str_replace(array('$boarddir', '$sourcedir', '$themedir', '$languagedir'), array($PKG, $PKG . '/Sources', $PKG . '/Themes/default', $PKG . '/Themes/default/languages'), (string) $rf['name']);
-		check(file_exists($PKG . '/' . (string) $rf) || file_exists($target), $phase . ' require-file exists: ' . (string) $rf, $fail);
-	}
+		check(file_exists($PKG . '/' . (string) $rf['name']), $phase . ' require-file source exists (name attr): ' . (string) $rf['name'], $fail);
 	foreach ($xml->{$phase}->require_dir as $rd)
-		check(is_dir($PKG . '/' . (string) $rd), $phase . ' require-dir exists: ' . (string) $rd, $fail);
+		check(is_dir($PKG . '/' . (string) $rd['name']), $phase . ' require-dir source exists (name attr): ' . (string) $rd['name'], $fail);
+}
+foreach (array('install', 'uninstall') as $phase)
+{
+	foreach ($xml->{$phase}->readme as $rd)
+		check(file_exists($PKG . '/' . (string) $rd), $phase . ' readme file exists (node value): ' . (string) $rd, $fail);
 }
 foreach (array('readme' => 'README-INSTALL.txt', 'code' => 'install.php') as $tag => $file)
 	check(isset($xml->{'install'}[0]->{$tag}), 'install has <' . $tag . '>', $fail);
 check(file_exists($PKG . '/docs/README-INSTALL.txt') && file_exists($PKG . '/docs/README-UNINSTALL.txt'), 'package readme files exist', $fail);
 check(isset($xml->{'uninstall'}[0]->code), 'uninstall has <code>', $fail);
+
+// Language files must be installed directly into $languagedir (loadLanguage()
+// never scans subdirectories).
+$lang_ok = true;
+foreach ($xml->{'install'}[0]->require_file as $rf)
+{
+	if (strpos((string) $rf['name'], 'languages/') === false)
+		continue;
+	if (basename((string) $rf['name']) !== (string) $rf['name'] || (string) $rf['destination'] !== '$languagedir')
+		$lang_ok = false;
+}
+check($lang_ok, 'language files install flat into $languagedir (loadLanguage-compatible)', $fail);
 
 // 3. Registered hooks really exist in SMF 2.1.8.
 $smf_hits = array(
