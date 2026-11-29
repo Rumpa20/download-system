@@ -14,7 +14,7 @@
  *  - integrate_credits          (Sources/Subs.php)
  *
  * @package DownloadSystem
- * @version 1.0.0
+ * @version 1.0.1
  * @author Rumpa
  * @copyright Rumpa
  * @website https://abruar.online/abruar
@@ -46,6 +46,7 @@ function ds_hook_menu_buttons(&$buttons)
 
 	$buttons['downloads'] = array(
 		'title' => $txt['ds_menu'],
+		'icon' => 'download',
 		'href' => $scripturl . '?action=downloads',
 		'show' => allowedTo('download_view'),
 		'sub_buttons' => array(
@@ -146,7 +147,7 @@ function ds_hook_credits(&$credits)
 	$credits['mods'][] = array(
 		'title' => 'Download System',
 		'author' => 'Rumpa',
-		'version' => !empty($modSettings['ds_version']) ? $modSettings['ds_version'] : '1.0.0',
+		'version' => !empty($modSettings['ds_version']) ? $modSettings['ds_version'] : '1.0.1',
 		'website' => 'https://abruar.online/abruar',
 	);
 }
