@@ -19,6 +19,12 @@ if (!defined('SMF'))
 
 global $smcFunc, $modSettings, $boarddir, $db_type, $context;
 
+// The table-structure API (db_create_table, db_drop_table, ...) lives in the
+// database "packages" extension, which the Package Manager does not load
+// before running <code> scripts.
+if (function_exists('db_extend'))
+	db_extend('packages');
+
 // ---- Duplicate installation guard -----------------------------------------
 if (!empty($modSettings['ds_version']))
 {

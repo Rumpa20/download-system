@@ -20,6 +20,10 @@ if (!defined('SMF'))
 
 global $smcFunc, $modSettings;
 
+// db_drop_table belongs to the database "packages" extension.
+if (function_exists('db_extend'))
+	db_extend('packages');
+
 $tables = array(
 	'ds_categories',
 	'ds_files',

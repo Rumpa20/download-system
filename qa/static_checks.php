@@ -76,6 +76,16 @@ foreach (array('readme' => 'README-INSTALL.txt', 'code' => 'install.php') as $ta
 check(file_exists($PKG . '/docs/README-INSTALL.txt') && file_exists($PKG . '/docs/README-UNINSTALL.txt'), 'package readme files exist', $fail);
 check(isset($xml->{'uninstall'}[0]->code), 'uninstall has <code>', $fail);
 
+// install.php/uninstall.php must load the database "packages" extension:
+// db_create_table/db_drop_table are only registered by db_extend('packages')
+// (Subs-Db-mysql.php:122 -> DbPackages-mysql.php db_packages_init()).
+foreach (array('install.php', 'uninstall.php') as $script)
+{
+	$src = file_get_contents($PKG . '/' . $script);
+	check(strpos($src, "db_extend('packages')") !== false && strpos($src, "function_exists('db_extend')") !== false,
+		$script . ' loads db_extend(\'packages\') before table operations', $fail);
+}
+
 // Language files must be installed directly into $languagedir (loadLanguage()
 // never scans subdirectories).
 $lang_ok = true;
